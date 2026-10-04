@@ -88,7 +88,7 @@ export default function Home() {
         </div>
 
         <p className="social-caption txt-center p-t-55">
-          Until then, follow us on social media
+          Until then, follow us on our socials
         </p>
 
         <div className="flex-w flex-c-m p-t-10">
