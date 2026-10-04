@@ -489,16 +489,16 @@ input.input100 {
 
 .s1-txt4 {
   font-family: Barlow-Regular;
-  font-size: 14px;
-  color: #999999;
+  font-size: 18px;
+  color: #666666;
   line-height: 1.5;
 }
 
 .m1-txt1 {
   font-family: Barlow-Bold;
-  font-size: 25px;
-  color: #999999;
-  line-height: 1.2;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  color: #b3552b;
+  line-height: 1.1;
 }
 
 .l1-txt1 {
@@ -622,4 +622,13 @@ input.input100 {
 
 .social-link:hover {
   color: #846add;
+}
+
+.social-caption {
+  font-family: Barlow-Regular;
+  font-size: 16px;
+  color: #666666;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
 }
