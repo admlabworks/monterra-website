@@ -1,0 +1,412 @@
+/* ==========================================================================
+   Faith Ibiza — overrides & additions loaded AFTER app/theme.css (verbatim
+   source sheet). Only belongs here: things the source sheet cannot know.
+   ========================================================================== */
+
+/* 1. Fonts: source @font-face stripped from theme.css; next/font owns them. */
+:root {
+  --ff-dream-orphans: var(--font-dream-orphans), "Dream Orphans", sans-serif;
+  --ff-eastern-harrogate: var(--font-eastern-harrogate), "Eastern Harrogate", cursive;
+  --ff-afacad-flux: var(--font-afacad-flux), "Afacad Flux", sans-serif;
+}
+
+/* 2. Gravity Forms text inputs — GF's own theme stylesheet (the underline
+   visual) was not captured; recreated from the site's form look. */
+.gform_wrapper .gfield :is(
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="date"],
+  select,
+  textarea
+) {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--c-secondary);
+  border-radius: 0;
+  padding: .6rem 0 1.125rem;
+  color: var(--c-text-dark);
+  font-family: var(--ff-afacad-flux);
+  font-size: var(--font-24-19);
+  line-height: 1.2;
+  outline: none;
+  transition: border-color .25s ease;
+}
+
+.gform_wrapper .gfield :is(
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="date"],
+  select,
+  textarea
+):focus { border-bottom-color: var(--c-primary); }
+
+/* the source sheet has no .gselect rule: swap the native arrow for the theme caret.
+   Needs to tie the `:is(input[type=...])` rule above ((0,3,1)) to beat its
+   background/padding shorthands — hence the extra class. */
+.gform_wrapper .gfield select.gselect {
+  appearance: none;
+  background-image: var(--i-caret-primary);
+  background-repeat: no-repeat;
+  background-position: right .25rem center;
+  background-size: 1.125rem;
+  padding-right: 2rem;
+  cursor: pointer;
+}
+
+.gform_wrapper .gfield textarea {
+  min-block-size: 6rem;
+  resize: vertical;
+}
+
+.gform_wrapper .gfield :is(input, textarea)::placeholder {
+  color: var(--c-text-dark);
+  opacity: .55;
+}
+
+/* datepicker keeps its calendar icon (from --i-calendar-primary in theme.css) */
+.gform_wrapper .ginput_container_date { position: relative; }
+/* (0,3,1) so it ties the `:is(input[type=...])` rule and wins on source order */
+.gform_wrapper .gfield .ginput_container_date > input {
+  padding-right: 2rem;
+  background-image: var(--i-calendar-primary);
+  background-repeat: no-repeat;
+  background-position: right .25rem center;
+  background-size: 1.125rem;
+  cursor: pointer;
+}
+/* the source sheet draws a second glyph on the container, on top of the above */
+.gform_wrapper .ginput_container_date::after { content: none; }
+
+/* 2b. Enquiry date picker — .mn-cal, built in components/SiteFx.tsx (the
+   browser's own picker cannot be themed). */
+.mn-cal {
+  position: fixed;
+  z-index: 90;
+  width: 18rem;
+  max-width: calc(100vw - 1rem);
+  padding: 1rem;
+  border: 1px solid var(--c-primary);
+  border-radius: .5rem;
+  background: var(--c-bg-light);
+  color: var(--c-text-dark);
+  box-shadow: 0 1.25rem 2.5rem rgb(40 18 20 / .25);
+  font-family: var(--ff-afacad-flux);
+  font-size: 1rem;
+  line-height: 1;
+}
+.mn-cal[hidden] { display: none; }
+.mn-cal__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-bottom: .75rem;
+}
+.mn-cal__month {
+  margin: 0;
+  font-family: var(--ff-afacad-flux);
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: .02em;
+}
+.mn-cal__step {
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-primary);
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.mn-cal__step:hover,
+.mn-cal__step:focus-visible { background: var(--c-primary); color: var(--c-text-light); }
+.mn-cal__dow,
+.mn-cal__days { display: grid; grid-template-columns: repeat(7, 1fr); }
+.mn-cal__dow span {
+  padding-bottom: .4rem;
+  text-align: center;
+  font-size: .75rem;
+  letter-spacing: .08em;
+  color: rgb(from var(--c-text-dark) r g b / .55);
+}
+.mn-cal__day {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.mn-cal__day:hover,
+.mn-cal__day:focus-visible { background: rgb(from var(--c-primary) r g b / .12); }
+.mn-cal__day.is-today { box-shadow: inset 0 0 0 1px var(--c-secondary); }
+.mn-cal__day.is-selected {
+  background: var(--c-primary);
+  color: var(--c-text-light);
+}
+
+/* 3. Nav overlay needs a lock while open (original used :checked hack) */
+body.nav-open { overflow: hidden; }
+
+/* .site-header declares z-index:10 in the source sheet, but has no position
+   there, so the value is ignored and the fixed Menu/Book buttons paint below
+   the hero stacking context. Position it so z-index activates. */
+.site-header { position: relative; }
+
+/* 4. Footer links: .site-footer sits at z-index:-1 behind the transparent
+   wrapper div that carries its markup, so the wrapper swallowed every click.
+   The wrapper stops taking pointer events; the footer itself takes them back. */
+.footer-slot { pointer-events: none; }
+.site-footer { pointer-events: auto; }
+
+/* 5. Footer menu text sits above the source size (--font-16-12) so it balances
+   the 19px column titles. "In-house Restaurant" is a plain span, but the source
+   sheet only styles .menu-wrapper ul li a — match the link colour/size. */
+.site-footer .menu-wrapper ul li > a,
+.site-footer .menu-wrapper ul li > span {
+  color: rgb(from var(--c-text-light) r g b / .7);
+  font-size: var(--font-18-15);
+}
+
+/* 6. Footer lead: the source left-aligns the pair and nudges the cursive line
+   4rem right. Centre both headings on the same axis. */
+.site-footer .footer__text-content--main { text-align: center; }
+/* .cursive has to out-rank the theme's own .cursive margin rule (same
+   specificity, so source order decides) — hence the class, not `h1`. */
+.site-footer .footer__text-content--main .cursive { margin-inline: auto; }
+/* mobile only caps the h1 at 10ch; auto margins keep that box centred too */
+.site-footer .footer__text-content--main h1 { margin-inline: auto; }
+
+/* 7. theme.css opens with the --i-* icon block, but the bundler emits that first
+   selector as `nn:root`, so none of those vars register (the date glyph in the
+   source sheet never rendered either). Re-declare the two the enquiry form
+   needs; the other nine stay dead until that bundle quirk is fixed. */
+:root {
+  --i-calendar-primary: url(https://res.cloudinary.com/ikez3gao/image/upload/v1793928827/monterra/images/calendar-primary.svg);
+  --i-caret-primary: url(https://res.cloudinary.com/ikez3gao/image/upload/v1793928832/monterra/images/caret-primary.svg);
+}
+
+/* 8. Footer contact block. "Reach Us" (h6) matches the column titles; the
+   address/phone/email use the quick-link face, each led by a currentColor icon. */
+.site-footer .footer__contact {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+.site-footer .footer__contact-line {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+  margin: 0;
+  color: var(--c-text-light);
+  font-family: var(--ff-afacad-flux);
+  font-size: var(--font-18-15);
+  letter-spacing: 0;
+  /* matches the 27.6px pitch of the footer's link lists, so a wrapped address
+     breathes like the Quick Links column */
+  line-height: 1.533;
+}
+/* Force the address onto two lines (after "Pahala Wariyagala,"). 17em keeps
+   the same break point as the type scales down on mobile. */
+.site-footer .footer__contact-line span { max-width: 17em; }
+/* baseline alignment sits the icon on the text baseline; nudge it down so its
+   centre matches the cap height of the first line */
+.site-footer .footer__contact-line svg {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  transform: translateY(.17em);
+}
+
+/* 9. Footer centre column: logo, "Follow us here", socials. The source sheet
+   lays the footer out as two columns with the menu pinned to column 2; give it
+   a third and keep the middle one on the page's centre axis (equal 1fr sides,
+   content pinned outward so the outer columns keep their natural width). */
+.site-footer .footer-grid-content { grid-template-columns: 1fr auto 1fr; }
+.site-footer .info-wrapper { justify-self: start; }
+.site-footer .footer__brand { grid-column: 2; }
+.site-footer .menu-wrapper { grid-column: 3; justify-self: end; }
+
+.site-footer .footer__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  text-align: center;
+}
+/* viewBox is 651.18x195.74, so 8rem wide is ~38px tall — legible, but nothing
+   like the hero logo. Under the icons, with room to breathe. */
+.site-footer .footer__brand .custom-logo {
+  display: block;
+  width: 8rem;
+  height: auto;
+  margin-top: 2.25rem;
+  color: var(--c-text-light);
+}
+/* extra breathing room under the "Follow us here" label (on top of the 1.25rem
+   flex gap) without loosening the logo below */
+.site-footer .footer__brand .footer_social-links { margin-top: 1rem; }
+.site-footer .footer__brand-label {
+  margin: 0;
+  color: var(--c-text-light);
+  font-family: var(--ff-dream-orphans);
+  font-size: var(--font-19-15);
+  letter-spacing: .01em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+/* 10. Enquiry column: the source reserves 18.25rem above "Say hello" for the
+   short image beside it, which reads as a dead gap over a tall form. Halve it.
+   Scoped above the 620px breakpoint so the source's mobile padding-block:0
+   still wins on phones. */
+@media screen and (width > 620px) {
+  .block-text-image .text-content { padding-block: 10rem 10.8125rem; }
+}
+
+/* 11. Footer: more air between the lead heading and the three columns. */
+.site-footer .footer__text-content--main { margin-bottom: 14rem; }
+@media screen and (width <= 620px) {
+  .site-footer .footer__text-content--main { margin-bottom: 9rem; }
+}
+
+/* 12. Our Cabanas: the scrolljacking block reserves 240px above its opening
+   label (the highlight section keeps its own 240). Trim this one only. */
+#our-cabanas.custom-block { --pt: 160px !important; }
+@media screen and (width <= 620px) {
+  #our-cabanas.custom-block { --pt: 88px !important; }
+}
+
+/* 13. Introduction Lottie (front-end placeholder for the wave SVGs). The player
+   is a fixed square, so it never stretches the column or sits on top of text.
+   The host page's `.animated-waves svg` rule shifts + animates its SVGs by
+   -50%; drop that and the wave animation entirely, so the Lottie sits still.
+   `.animated-waves` also clips overflowing content and caps the slot at
+   8.875rem, while this square player lives in a padded slot — drop both so
+   nothing gets its right side cropped. */
+.lottie-mountains {
+  width: 9rem;
+  margin: 2.5rem 0 2.5rem 0;
+}
+.block-highlight-section .animated-waves { max-width: none; overflow: visible; }
+.block-highlight-section .highlight-item--waves-and-small-image {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+/* centre the wave slot over the image below (281 - 144) / 2 = 68.5px */
+.block-highlight-section .highlight-item--waves-and-small-image .animated-waves {
+  align-self: center;
+  margin-left: 68.5px;
+  margin-right: 68.5px;
+  width: 144px;
+}
+.lottie-mountains-player {
+  width: 100%;
+  aspect-ratio: 1;
+}
+.lottie-mountains-player svg,
+.lottie-mountains-player canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  transform: none !important;
+  animation: none !important;
+}
+@media screen and (width <= 620px) {
+  .lottie-mountains {
+    width: 7.5rem;
+    margin: 0 1.5rem 1.5rem .75rem;
+    margin-left: auto;
+  }
+}
+
+/* 13b. Introduction headings smaller + section pulled up. Hero keeps its own
+   sizes — this only touches the intro block's h2s (measured 70px / 110px) and
+   the 240px top spacing above them (d-pt-240). --fs is declared per-heading in
+   the source sheet, so override it per element, not on :root. */
+#introduction.custom-block { --pt: 160px !important; }
+@media screen and (width <= 620px) {
+  #introduction.custom-block { --pt: 80px !important; }
+}
+.block-highlight-section .text-content > h2 { --fs: clamp(1.75rem, 1.1rem + 2.5vw, 3.25rem); }
+.block-highlight-section .text-content > h2.cursive { --fs: clamp(3rem, 2.3rem + 3.25vw, 5.25rem); }
+
+/* 13c. Hero headline a touch smaller + lifted. `translate` (the individual
+   transform property), not margin — the h1's margin collapses with its parent
+   and computes to 0. Small enough that the start pose still clears the
+   triangle apex, and the GSAP rise-to-y:0 lands it here. */
+.block-hero-banner .text-content h1 {
+  --fs: clamp(2.25rem, 1.75rem + 3vw, 3.75rem);
+  translate: 0 -0.4rem;
+}
+/* hero sub-line nudged down to match the headline lift */
+.block-hero-banner .text-content p {
+  translate: 0 1.4rem;
+}
+
+/* scroll indicator: the label text is fixed at --font-13 (13px) and the arc
+   radius is passed to arcText() in SiteFx.tsx — neither rides the element's
+   font-size, so shrink each part directly. */
+.block-hero-banner .scroll-indicator__label {
+  font-size: 10px;
+}
+.block-hero-banner .scroll-indicator__icon {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+/* hero logo a touch smaller (was 4.4rem cap in theme.css) */
+.block-hero-banner .custom-logo {
+  max-height: 3.9rem;
+}
+
+/* second cloud-1 between Chalet B and C, same as the one between A and B.
+   Original sits at top: 26.2% of the section (mobile rule); the B-C gap is
+   ~18.4% lower, so 44.6%. `top` % tracks section height at any viewport. */
+.block-scrolljacking .cloud-1--b {
+  bottom: auto;
+  top: 44.6%;
+}
+
+/* 14. Hero reveal shape: the arch becomes a triangle with the same mechanism.
+   The gate stays the full hero box; the visible shape is a centred mountain
+   peak (not edge-to-edge) and GSAP zooms it out about the bottom centre, so
+   the peak grows outward exactly like the arch widened. The apex sits at 22%
+   so a band of cream stays above the peak, and the 0.3% plateau is just enough
+   to avoid a hairline aliasing gap instead of reading as a flat ridge. */
+/* The video layer must cover the frame, not 80% of it: the gate behind it is
+   pure black, so anywhere the zoomed triangle reaches past the footage shows a
+   black wedge. */
+.block-hero-banner .bg-wrapper {
+  scale: 1;
+}
+.block-hero-banner .bg-gate--inner {
+  border-radius: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  bottom: auto;
+  left: 0;
+  translate: 0;
+  transform-origin: 50% 100%;
+  aspect-ratio: unset;
+  -webkit-clip-path: polygon(49.85% 22%, 20% 100%, 80% 100%, 50.15% 22%);
+  clip-path: polygon(49.85% 22%, 20% 100%, 80% 100%, 50.15% 22%);
+  will-change: transform;
+}
+@media screen and (orientation: portrait) {
+  .block-hero-banner .bg-gate--inner {
+    -webkit-clip-path: polygon(46% 8%, 0% 100%, 100% 100%, 54% 8%);
+    clip-path: polygon(46% 8%, 0% 100%, 100% 100%, 54% 8%);
+  }
+}
