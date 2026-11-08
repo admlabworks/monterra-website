@@ -13,8 +13,9 @@ import Lenis from "lenis";
 import AOS from "aos";
 import lottie from "lottie-web";
 
-/* Minimal port of jquery-arctext (radius 60 desktop / 15 mobile): letters
-   rotated along a circle of `radius` centred below the label. */
+/* Text on a circle of `radius`, letters standing on the arc: each glyph turns
+   about its own baseline centre and is then moved onto the arc, so spacing
+   follows the curve instead of stepping. */
 function arcText(el: HTMLElement, radius: number) {
   const text = el.textContent || "";
   el.textContent = "";
@@ -24,7 +25,7 @@ function arcText(el: HTMLElement, radius: number) {
     const s = document.createElement("span");
     s.textContent = ch === " " ? "\u00A0" : ch;
     s.style.display = "inline-block";
-    s.style.transformOrigin = `50% ${radius}px`;
+    s.style.transformOrigin = "50% 100%";
     frag.appendChild(s);
     spans.push(s);
   }
@@ -35,7 +36,10 @@ function arcText(el: HTMLElement, radius: number) {
   spans.forEach((s, i) => {
     const center = cursor + widths[i] / 2;
     cursor += widths[i];
-    s.style.transform = `rotate(${((center / radius) * 180) / Math.PI}deg)`;
+    const a = center / radius;
+    s.style.transform =
+      `translate(${radius * Math.sin(a) - center}px, ${radius * (1 - Math.cos(a))}px)` +
+      ` rotate(${(a * 180) / Math.PI}deg)`;
   });
 }
 
@@ -386,9 +390,13 @@ export default function SiteFx() {
 
     /* -- hero: arctext label + scroll-indicator dot loop -- */
     const wide = window.innerWidth > 620;
-    document
-      .querySelectorAll<HTMLElement>(".block-hero-banner .scroll-indicator__label")
-      .forEach((el) => arcText(el, wide ? 40 : 12));
+    /* measure once the display font has swapped in; before that the widths are
+       the fallback's, and the letters land unevenly on the arc */
+    void document.fonts.ready.then(() => {
+      document
+        .querySelectorAll<HTMLElement>(".block-hero-banner .scroll-indicator__label")
+        .forEach((el) => arcText(el, wide ? 125 : 12));
+    });
 
     const iconTls = [
       ...document.querySelectorAll<HTMLElement>(".block-hero-banner .scroll-indicator__icon"),

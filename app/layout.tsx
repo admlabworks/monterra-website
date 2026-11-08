@@ -12,10 +12,10 @@ const afacad = Afacad_Flux({
   display: "swap",
 });
 
-const dreamOrphans = localFont({
-  src: "../public/media/fonts/Dream_Orphans.woff",
-  variable: "--font-dream-orphans",
-  weight: "400",
+const caviarDreams = localFont({
+  src: "../public/media/fonts/CaviarDreams_Bold.woff",
+  variable: "--font-caviar-dreams",
+  weight: "700",
   display: "swap",
 });
 
@@ -59,7 +59,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-US"
-      className={`${afacad.variable} ${dreamOrphans.variable} ${easternHarrogate.variable} no-js`}
+      className={`${afacad.variable} ${caviarDreams.variable} ${easternHarrogate.variable} no-js`}
     >
       <body className="home wp-singular page-template-default page page-id-10 wp-custom-logo wp-embed-responsive wp-theme-general-block-wp">
         <div dangerouslySetInnerHTML={{ __html: hamburgerOverlayHtml }} />

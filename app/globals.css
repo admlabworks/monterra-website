@@ -5,9 +5,59 @@
 
 /* 1. Fonts: source @font-face stripped from theme.css; next/font owns them. */
 :root {
-  --ff-dream-orphans: var(--font-dream-orphans), "Dream Orphans", sans-serif;
+  --ff-caviar-dreams: var(--font-caviar-dreams), "Caviar Dreams", sans-serif;
   --ff-eastern-harrogate: var(--font-eastern-harrogate), "Eastern Harrogate", cursive;
   --ff-afacad-flux: var(--font-afacad-flux), "Afacad Flux", sans-serif;
+}
+
+/* 1b. Caviar Dreams Bold sets ~18% wider than the Dream Orphans it replaced, at
+   the same size, so every display heading is scaled to keep the old footprint
+   (the enquiry h3 wrapped to a third line without this). Cursive headings are
+   still Eastern Harrogate — leave them alone. */
+:where(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6):not(.cursive) {
+  font-size: calc(var(--fs) * .85);
+}
+
+/* 1c. Caviar Dreams Bold has thin strokes and reads light at display sizes, so
+   the hero, intro headings and menu buttons get a half-pixel stroke. Cursive
+   headings are Eastern Harrogate and deliberately excluded. */
+.block-hero-banner .text-content h1:not(.cursive),
+#introduction .text-content h2:not(.cursive),
+#introduction .highlight-text-content h5,
+.site-header .menu-btn,
+.site-navigation .menu-btn,
+.site-navigation .close-btn,
+.site-navigation .hamburger-container ul li a {
+  -webkit-text-stroke: .5px currentColor;
+}
+
+/* the hero headline is the largest thing on the page, so it takes a touch more */
+.block-hero-banner .text-content h1:not(.cursive) {
+  -webkit-text-stroke: .7px currentColor;
+  font-size: 56px;
+}
+
+/* 1d. The "Welcome to MONTERRA" h5 sits beside a 24px icon. Caviar Dreams caps
+   are 75% of the font size, so the .85 scale left them at 18px. Size the text
+   to sit level with the icon, and tie the icon to the text in em so one value
+   scales the pair. */
+#introduction .highlight-text-content h5 {
+  font-size: 29px;
+}
+#introduction .highlight-text-content h5 svg {
+  width: auto;
+  height: .75em;
+}
+
+/* 1e. "HIGH IN THE HILLS" carries the section, so it keeps more of its size
+   than the .85 display scale gives it. */
+#introduction .text-content > h2:not(.cursive) {
+  font-size: 48px;
+}
+
+/* 1f. Footer headline: a lighter stroke than the display headings above. */
+#contact .footer__text-content--main h1:not(.cursive) {
+  -webkit-text-stroke: .3px currentColor;
 }
 
 /* 2. Gravity Forms text inputs — GF's own theme stylesheet (the underline
@@ -251,14 +301,13 @@ body.nav-open { overflow: hidden; }
   margin-top: 2.25rem;
   color: var(--c-text-light);
 }
-/* extra breathing room under the "Follow us here" label (on top of the 1.25rem
-   flex gap) without loosening the logo below */
-.site-footer .footer__brand .footer_social-links { margin-top: 1rem; }
+/* same 2.25rem the logo uses, so the label→icons gap equals icons→logo */
+.site-footer .footer__brand .footer_social-links { margin-top: 2.25rem; }
 .site-footer .footer__brand-label {
   margin: 0;
   color: var(--c-text-light);
-  font-family: var(--ff-dream-orphans);
-  font-size: var(--font-19-15);
+  font-family: var(--ff-caviar-dreams);
+  font-size: calc(var(--font-19-15) * .85);
   letter-spacing: .01em;
   line-height: 1.1;
   text-transform: uppercase;
@@ -341,6 +390,26 @@ body.nav-open { overflow: hidden; }
 .block-highlight-section .text-content > h2 { --fs: clamp(1.75rem, 1.1rem + 2.5vw, 3.25rem); }
 .block-highlight-section .text-content > h2.cursive { --fs: clamp(3rem, 2.3rem + 3.25vw, 5.25rem); }
 
+/* 13d. Intro headings centred on the text column below. The source sheet keeps
+   them left-aligned and staggered (margin-left 6.25rem / text-indent -2.5rem /
+   cursive margin-left 3rem), which leaves them ~230px off the centred
+   .highlight-text-content beneath. 61.667% = that column's 740/1200 width. */
+.block-highlight-section .text-content {
+  max-width: 61.667%;
+  text-align: center;
+}
+.block-highlight-section .text-content > h2:not(.cursive),
+.block-highlight-section .text-content > h2.cursive {
+  margin-left: 0;
+  padding-left: 0;
+  text-indent: 0;
+  max-width: none;
+}
+/* below the column breakpoint the text block is full width, so are we */
+@media screen and (width <= 620px) {
+  .block-highlight-section .text-content { max-width: none; }
+}
+
 /* 13c. Hero headline a touch smaller + lifted. `translate` (the individual
    transform property), not margin — the h1's margin collapses with its parent
    and computes to 0. Small enough that the start pose still clears the
@@ -359,6 +428,7 @@ body.nav-open { overflow: hidden; }
    font-size, so shrink each part directly. */
 .block-hero-banner .scroll-indicator__label {
   font-size: 10px;
+  letter-spacing: .15em;
 }
 .block-hero-banner .scroll-indicator__icon {
   width: 2.5rem;
@@ -368,14 +438,6 @@ body.nav-open { overflow: hidden; }
 /* hero logo a touch smaller (was 4.4rem cap in theme.css) */
 .block-hero-banner .custom-logo {
   max-height: 3.9rem;
-}
-
-/* second cloud-1 between Chalet B and C, same as the one between A and B.
-   Original sits at top: 26.2% of the section (mobile rule); the B-C gap is
-   ~18.4% lower, so 44.6%. `top` % tracks section height at any viewport. */
-.block-scrolljacking .cloud-1--b {
-  bottom: auto;
-  top: 44.6%;
 }
 
 /* 14. Hero reveal shape: the arch becomes a triangle with the same mechanism.
