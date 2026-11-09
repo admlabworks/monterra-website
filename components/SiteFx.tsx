@@ -1,6 +1,6 @@
 "use client";
 
-/* Faith Ibiza — homepage behaviour, ported 1:1 from the original theme JS:
+/* Homepage behaviour, ported 1:1 from the original theme JS:
    lenis + GSAP ticker, AOS, nav overlay, hero mask-reveal timeline, arctext,
    features/highlight parallax, words-slider marquee, polaroid fly-ins,
    logo carousel, plane shadow. Runs once DOM is present. */
@@ -41,6 +41,8 @@ function arcText(el: HTMLElement, radius: number) {
       `translate(${radius * Math.sin(a) - center}px, ${radius * (1 - Math.cos(a))}px)` +
       ` rotate(${(a * 180) / Math.PI}deg)`;
   });
+  /* hidden in CSS until the glyphs sit on the arc, so no flat-text flash */
+  el.style.visibility = "visible";
 }
 
 export default function SiteFx() {

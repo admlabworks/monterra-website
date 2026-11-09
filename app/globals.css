@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Faith Ibiza — overrides & additions loaded AFTER app/theme.css (verbatim
-   source sheet). Only belongs here: things the source sheet cannot know.
+   Overrides & additions loaded AFTER app/theme.css (verbatim source sheet).
+   Only belongs here: things the source sheet cannot know.
    ========================================================================== */
 
 /* 1. Fonts: source @font-face stripped from theme.css; next/font owns them. */
@@ -423,12 +423,30 @@ body.nav-open { overflow: hidden; }
   translate: 0 1.4rem;
 }
 
+/* First-paint state = GSAP's fromTo start pose in SiteFx.tsx (scale .75,
+   y: 33vh-60 / 115px portrait) and the hidden 2nd/3rd lines, so nothing
+   snaps when the hero timeline takes over (it rewrites all of it inline). */
+.block-hero-banner .text-content {
+  transform: translate3d(0, calc(33vh - 60px), 0) scale(0.75);
+}
+.block-hero-banner .text-content > *:not(:first-child) {
+  opacity: 0;
+}
+@media (orientation: portrait) {
+  .block-hero-banner .text-content {
+    transform: translate3d(0, 115px, 0) scale(0.75);
+  }
+}
+
 /* scroll indicator: the label text is fixed at --font-13 (13px) and the arc
    radius is passed to arcText() in SiteFx.tsx — neither rides the element's
-   font-size, so shrink each part directly. */
+   font-size, so shrink each part directly. Hidden until arcText() has the
+   glyphs on the arc (it reveals the element); layout still measures while
+   hidden, so the widths are unaffected. */
 .block-hero-banner .scroll-indicator__label {
   font-size: 10px;
   letter-spacing: .15em;
+  visibility: hidden;
 }
 .block-hero-banner .scroll-indicator__icon {
   width: 2.5rem;

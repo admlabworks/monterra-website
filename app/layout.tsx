@@ -16,7 +16,7 @@ const caviarDreams = localFont({
   src: "../public/media/fonts/CaviarDreams_Bold.woff",
   variable: "--font-caviar-dreams",
   weight: "700",
-  display: "swap",
+  display: "block",
 });
 
 const easternHarrogate = localFont({
@@ -49,6 +49,7 @@ export const metadata: Metadata = {
     ],
   },
   twitter: { card: "summary_large_image" },
+  other: { "apple-mobile-web-app-title": "Monterra Mountain Chalets" },
 };
 
 export default function RootLayout({
