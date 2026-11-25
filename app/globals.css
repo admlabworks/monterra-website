@@ -55,6 +55,15 @@
   font-size: 48px;
 }
 
+/* 1e-bis. ...but 48px is 7.875em of this string, so on phones it wrapped and
+   broke the section. Scale it to the gutters instead of a fixed size: the text
+   ends up ~93% of the column at any width, one line, air on both sides. */
+@media screen and (width <= 620px) {
+  #introduction .text-content > h2:not(.cursive) {
+    font-size: min(48px, calc((100vw - 3.75rem) * .118));
+  }
+}
+
 /* 1f. Footer headline: a lighter stroke than the display headings above. */
 #contact .footer__text-content--main h1:not(.cursive) {
   -webkit-text-stroke: .3px currentColor;
@@ -408,6 +417,13 @@ body.nav-open { overflow: hidden; }
 /* below the column breakpoint the text block is full width, so are we */
 @media screen and (width <= 620px) {
   .block-highlight-section .text-content { max-width: none; }
+
+  /* the source indents the cursive line 3rem and caps it at 10ch on phones,
+     which leaves it 15px off the axis of the heading above and wraps it. */
+  #introduction .text-content > h2.cursive {
+    max-width: none;
+    margin-inline: auto;
+  }
 }
 
 /* 13c. Hero headline a touch smaller + lifted. `translate` (the individual

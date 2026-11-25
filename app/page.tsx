@@ -1,4 +1,5 @@
 import SiteFx from "@/components/SiteFx";
+import Maintenance from "@/components/Maintenance";
 import {
   headerHtml,
   heroHtml,
@@ -8,7 +9,11 @@ import {
   footerHtml,
 } from "@/components/sections";
 
+// Set to false (or remove this block) to bring the live site back.
+const MAINTENANCE_MODE = true;
+
 export default function Page() {
+  if (MAINTENANCE_MODE) return <Maintenance />;
   return (
     <>
       <div dangerouslySetInnerHTML={{ __html: headerHtml }} />
