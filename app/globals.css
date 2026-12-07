@@ -486,6 +486,37 @@ body.nav-open { overflow: hidden; }
 .block-hero-banner .bg-wrapper {
   scale: 1;
 }
+/* Landscape only: the wrapper carries the peak's own clip-path instead of
+   sitting unclipped behind the gate. SiteFx animates --g on the SAME linear
+   curve as the gate's scale (1 -> 3.5), so the footage's top edge IS the
+   apex at every frame. Formula mirrors .bg-gate--inner's clip: apex
+   50±.15g at 100−78g, base 50±30g at the bottom (the gate triangle scaled
+   about bottom centre). Portrait stays unclipped: its gate is edge-to-edge,
+   its base already spans the full width, and git's zoom tween covers it. */
+@media screen and (orientation: landscape) {
+  .block-hero-banner .bg-wrapper {
+    --g: 1;
+    -webkit-clip-path: polygon(calc(50% - .15% * var(--g)) calc(100% - 78% * var(--g)), calc(50% - 30% * var(--g)) 100%, calc(50% + 30% * var(--g)) 100%, calc(50% + .15% * var(--g)) calc(100% - 78% * var(--g)));
+    clip-path: polygon(calc(50% - .15% * var(--g)) calc(100% - 78% * var(--g)), calc(50% - 30% * var(--g)) 100%, calc(50% + 30% * var(--g)) 100%, calc(50% + .15% * var(--g)) calc(100% - 78% * var(--g)));
+  }
+}
+/* the zoom lives here (not on the wrapper: its clip must stay in frame
+   coordinates); origin bottom-centre so the box grows with the mask */
+.block-hero-banner .bg-wrapper .wp-video {
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+/* Theme sizes the hero video as width:auto -> the file's own 1920px, so it
+   stops matching the frame (framing drifts with viewport width). Make the box
+   the frame and let object-fit crop instead. Sizes only; no animation impact.
+   object-position top: when the 16:9 file overflows the (squarer) frame,
+   trim the bottom only so the full top of the footage stays visible. */
+.block-hero-banner .bg-wrapper video,
+.block-hero-banner .bg-wrapper iframe {
+  width: 100% !important;
+  height: 100% !important;
+  object-position: 50% 0%;
+}
 .block-hero-banner .bg-gate--inner {
   border-radius: 0;
   inset: 0;

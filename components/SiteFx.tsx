@@ -434,16 +434,33 @@ export default function SiteFx() {
           tl.to(el.querySelector(".custom-logo")!, { color: "#ffffff" }, "start");
           /* hero tint starts at .55 (palette override) and eases to .3 on scroll */
           tl.to(el.querySelector(".bg-wrapper")!, { "--bg-opacity": 0.3 }, "start");
-          /* the video pushes in over the same range as the mask, both linear, so
-             the footage grows at one constant rate with the opening triangle.
-             1.15 keeps it covering the frame the whole way (the gate behind it
-             is black, so any uncovered strip reads as a black band) */
-          tl.fromTo(
-            el.querySelector(".bg-wrapper")!,
-            { scale: 1 },
-            { scale: 1.25, ease: "none" },
-            "start",
-          );
+          if (isPortrait) {
+            /* portrait keeps git's original reveal: zoom the whole layer (its
+               gate is edge-to-edge, so there is no peak to pin the video to) */
+            tl.fromTo(
+              el.querySelector(".bg-wrapper")!,
+              { scale: 1 },
+              { scale: 1.25, ease: "none" },
+              "start",
+            );
+          } else {
+            /* landscape: the wrapper's clip-path (globals) tracks the gate's
+               own scale on the identical linear curve, so the footage's top
+               edge IS the apex all the way up. The zoom moves onto .wp-video
+               because the wrapper's clip must stay in frame coordinates.
+               The peak needs scale >= .78g while its apex is in frame, which
+               hits 1.0 at g=1.282 (t=0.0564 of the 0.5s default the other
+               tweens use): ramp 0.8 -> 1.00 linear over 0.056 (just before
+               that point, so the margin never goes negative) and hold, so the
+               revealed video rests at actual size with zero extra zoom. */
+            tl.fromTo(el.querySelector(".bg-wrapper")!, { "--g": 1 }, { "--g": 3.5, ease: "none" }, "start");
+            tl.fromTo(
+              el.querySelector(".wp-video")!,
+              { scale: 0.8 },
+              { scale: 1, ease: "none", duration: 0.056 },
+              "start",
+            );
+          }
           /* The mask IS the reveal: it is the black layer sitting behind the
              video, so growing it is what opens the hero. With this peak at 22%
              and the base at 20/80 the two top-corner wedges clear at scale
